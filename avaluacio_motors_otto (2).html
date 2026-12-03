@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avaluació autocorregida · Alimentació en motors Otto</title>
+<style>
+:root{--bg:#eef2f4;--surface:#fff;--ink:#14262e;--muted:#566a73;--line:#cfdadf;--accent:#0f6b7a;--accent-ink:#fff;--warn:#b7791f;--ok:#2e7d4f;--okbg:#e2f3e8;--bad:#b3392b;--badbg:#f9e3df;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1f;--surface:#18272e;--ink:#e6eef1;--muted:#9bb0b8;--line:#2d424b;--accent:#5cc3d3;--accent-ink:#06242a;--warn:#f0b955;--ok:#6fd49a;--okbg:#17352a;--bad:#ff8a7a;--badbg:#3a1f1b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a1f;--surface:#18272e;--ink:#e6eef1;--muted:#9bb0b8;--line:#2d424b;--accent:#5cc3d3;--accent-ink:#06242a;--warn:#f0b955;--ok:#6fd49a;--okbg:#17352a;--bad:#ff8a7a;--badbg:#3a1f1b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+header{padding:28px 20px 8px;max-width:820px;margin:0 auto}
+h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.15;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+nav .in{max-width:820px;margin:0 auto;display:flex;gap:6px;padding:10px 20px;overflow-x:auto}
+nav button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 16px;border-radius:999px;font:inherit;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+main{max-width:820px;margin:0 auto;padding:20px}
+section[hidden]{display:none}
+h2{font-size:1.35rem;margin:28px 0 10px}
+h2:first-child{margin-top:4px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:0 0 10px}
+summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--accent);font-size:1.3rem;line-height:1}
+details[open] summary::after{content:"–"}
+details .body{padding:0 16px 14px}
+details ul{margin:6px 0;padding-left:20px}
+li{margin:4px 0}
+.key{background:var(--okbg);border-left:4px solid var(--ok);padding:8px 12px;border-radius:4px;margin:10px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 16px}
+.btn{border:0;background:var(--accent);color:var(--accent-ink);padding:10px 18px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.gauge{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--bad),var(--ok),var(--warn));position:relative;margin:14px 0 6px}
+.gauge i{position:absolute;top:-5px;width:6px;height:24px;background:var(--ink);border-radius:3px;transform:translateX(-3px)}
+.big{font-size:2rem;font-weight:700}
+.fc{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;border:2px solid var(--accent);border-radius:12px;background:var(--surface);cursor:pointer;font-size:1.1rem;width:100%;color:var(--ink);font-family:inherit}
+.fc.back{background:var(--accent);color:var(--accent-ink)}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
+.q.ok{border-color:var(--ok)}.q.ko{border-color:var(--bad)}
+.q p{margin:0 0 8px;font-weight:700}
+.opt{display:flex;gap:10px;padding:7px 8px;border-radius:6px;cursor:pointer;align-items:flex-start}
+.opt:hover{background:var(--bg)}
+.opt.right{background:var(--okbg)}.opt.wrong{background:var(--badbg)}
+.exp{margin-top:8px;font-size:.95rem;color:var(--muted)}
+.m{display:grid;grid-template-columns:1fr;gap:4px;margin:0 0 12px}
+select{font:inherit;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
+select.ok{border-color:var(--ok);background:var(--okbg)}select.ko{border-color:var(--bad);background:var(--badbg)}
+.score{font-size:1.2rem;font-weight:700;margin:12px 0}
+input[type=text]{font:inherit;padding:10px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%;max-width:420px}
+table{width:100%;border-collapse:collapse;font-size:.95rem;background:var(--surface)}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.tw{overflow-x:auto}
+</style>
+</head>
+<body>
+<header><h1>Avaluació autocorregida</h1><p class="sub">Alimentació en motors Otto · Respon les preguntes i corregeix: veuràs la nota i l’explicació de cada resposta.</p></header><main><section>
+
+<p class="sub">16 preguntes, una sola resposta correcta cadascuna. En corregir veuràs l’explicació de cada una.</p>
+<div class="card"><label for="nom"><b>Nom i cognoms</b></label><br><input type="text" id="nom" autocomplete="name" placeholder="Escriu el teu nom abans de corregir"></div>
+<div id="qs" style="margin-top:14px"></div>
+<div class="row"><button class="btn" id="qc">Corregeix</button><button class="btn alt" id="qr">Torna a començar</button></div>
+<div class="score" id="qsco" role="status"></div>
+<div id="rec"></div>
+<h2>Historial d’intents</h2>
+<div id="hist"></div>
+</section></main><script>
+const $=s=>document.querySelector(s);
+const Q=[
+["Quina és la composició de l’aire pur?",["21 % oxigen, 78 % nitrogen, 1 % argó","78 % oxigen, 21 % nitrogen, 1 % argó","50 % oxigen, 50 % nitrogen","21 % nitrogen, 78 % CO₂, 1 % argó"],0,"L’aire pur és 21 % O₂, 78 % N₂ i 1 % argó."],
+["Pel que fa a l’índex d’octà, què és correcte?",["Es pot usar un IO inferior al recomanat","Un IO superior al recomanat sempre dóna més potència","Mai es pot usar un IO inferior al recomanat","L’heptà té IO = 100"],2,"Es pot usar un IO superior (sense guanyar potència), però mai un d’inferior. L’heptà té IO 0 i l’isooctà 100."],
+["Una mescla amb λ > 1 és…",["Rica","Pobra","Estequiomètrica","Detonant"],1,"λ > 1 vol dir que hi ha més aire del necessari: mescla pobra."],
+["Quina mescla desenvolupa el màxim parell motor?",["Lleugerament pobra","Estequiomètrica exacta","Molt pobra","Lleugerament rica"],3,"El màxim parell s’obté amb una mescla lleugerament rica; el mínim consum, amb una de lleugerament pobra."],
+["En la injecció multipunt…",["Hi ha un sol injector darrere la papallona","Hi ha un injector per cada cilindre","No hi ha injectors, sinó carburador","Només es pot injectar a la cambra"],1,"Multipunt: un injector per cilindre, en injecció directa o indirecta. El d’un sol injector és el monopunt."],
+["El K-Jetronic és un sistema…",["Electrònic de injecció seqüencial","De injecció directa de Mitsubishi","D’injecció mecànica contínua","De carburador de membrana"],2,"K-Jetronic (Bosch, anys 70): injecció mecànica contínua amb plat sonda i distribuïdor-dosificador."],
+["Quin cabalímetre és el més utilitzat actualment?",["D’aleta sonda","De làmina calenta","De vòrtexs ultrasònic","Mecànic de plat sonda"],1,"El de làmina calenta (efectes tèrmics) manté una diferència de temperatura fixa de 70 °C respecte a l’aire."],
+["Per a què serveix el sensor de fase?",["Mesurar el règim del motor","Mesurar la pressió atmosfèrica","Detectar quan el cilindre 1 és en compressió","Detectar el sentit de gir del cigonyal"],2,"El sensor de fase, davant d’un disc de l’arbre de lleves, permet a la UCE saber la fase de cada cilindre (injecció seqüencial)."],
+["Quina és la funció del regulador de pressió de la rampa?",["Mesurar l’aire aspirat","Mantenir constant la diferència de pressió entre rampa i col·lector","Polvoritzar el combustible","Desconnectar la bomba en un impacte"],1,"Té una membrana, una molla i una presa de buit connectada al col·lector; el sobrant retorna al dipòsit."],
+["En la injecció seqüencial, els injectors…",["Polvoritzen tots alhora","S’activen de 2 en 2","S’obren d’un en un amb la vàlvula d’admissió oberta","Injecten contínuament"],2,"Simultània: tots alhora. Semiseqüencial: de 2 en 2. Seqüencial: d’un en un."],
+["Quina és la funció del sensor d’impacte?",["Mesurar la càrrega del motor","Desconnectar la bomba de combustible davant d’un fort impacte","Regular el ralentí","Corregir l’avanç d’encesa"],1,"També la desconnecta si falta el senyal de gir del cigonyal; es restableix prement un botó."],
+["En un motor d’injecció directa, la bomba prèvia dóna aproximadament…",["0,25 bar","6,5 bar","200 bar directament als injectors","Cap pressió"],1,"La bomba prèvia dóna uns 6,5 bar i la bomba d’alta pressió eleva la pressió per injectar dins la cambra."],
+["Quins tres requisits ha de complir la mescla perquè sigui inflamable?",["Líquida, rica i freda","Gasosa, dosificada i homogènia","Pobra, freda i líquida","Rica, humida i estable"],1,"El combustible s’ha d’evaporar (polvoritzant-lo i escalfant-lo), dosificar segons l’aire aspirat i barrejar homogèniament."],
+["Quin és l’ordre correcte de funcionament d’una UCE digital?",["Filtra i digitalitza senyals, el microcontrolador consulta la memòria, genera senyals i uns amplificadors els donen potència","El microcontrolador excita directament els actuadors sense amplificar","Els sensors consulten la memòria i la UCE només mostra dades","La UCE només funciona amb senyals analògics"],0,"Les UCE actuals són digitals: el microcontrolador no pot excitar els actuadors per si sol i necessita amplificadors."],
+["Quina característica té un sistema d’injecció directa pel que fa als circuits de combustible?",["Només té circuit de retorn","Té un circuit de baixa pressió i un d’alta pressió","No té bomba","Només té carburador"],1,"El circuit de baixa pressió alimenta el d’alta, que té bomba d’alta pressió, vàlvula reguladora, distribuïdor, vàlvula limitadora, sensor de pressió i injectors."],
+["Per què se solen escalfar els col·lectors en carburació o monopunt?",["Per refredar l’aire","Per augmentar l’índex d’octà","Per la inèrcia de les gotes de gasolina, que dificulta el repartiment entre cilindres","Per no usar filtre"],2,"Escalfant-los es soluciona en part la distribució de la mescla; en multipunt només hi circula aire."]
+];
+let done=false;
+const KEY="otto_avaluacio_intents";
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
+function showHist(h){$("#hist").innerHTML=h.length?'<div class="tw"><table><tr><th>Intent</th><th>Nom</th><th>Data i hora</th><th>Nota</th></tr>'+h.map(x=>'<tr><td>'+x.i+'</td><td>'+esc(x.nom)+'</td><td>'+esc(x.d)+'</td><td>'+x.n+' / '+x.t+' ('+x.p+' %)</td></tr>').join("")+'</table></div>':'<p class="sub">Encara no hi ha cap intent registrat en aquest navegador.</p>'}
+function save(n,p,b){const nom=$("#nom").value.trim();const h=load();const i=h.filter(x=>x.nom.toLowerCase()===nom.toLowerCase()).length+1;const d=new Date().toLocaleString("ca-ES");h.push({nom,i,n,t:Q.length,p,b,d});let ok=true;try{localStorage.setItem(KEY,JSON.stringify(h))}catch(e){ok=false}
+$("#rec").innerHTML='<div class="key"><b>Justificant</b><br>'+esc(nom)+' · intent '+i+' · '+esc(d)+' · nota '+n+' / '+Q.length+' ('+p+' %)'+(ok?'':'<br><em>No s’ha pogut desar l’historial en aquest navegador: fes una captura d’aquest justificant.</em>')+'</div>';showHist(ok?h:[])}
+function rq(){$("#qs").innerHTML=Q.map((q,i)=>`<div class="q" id="q${i}"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"><span>${o}</span></label>`).join("")}<div class="exp" hidden></div></div>`).join("");$("#qsco").textContent=""}
+$("#qc").onclick=()=>{if(done)return;if(!$("#nom").value.trim()){$("#qsco").textContent="Escriu el teu nom abans de corregir.";$("#nom").focus();return}
+done=true;$("#qc").disabled=true;$("#qc").style.opacity=".5";let n=0,blank=0;Q.forEach((q,i)=>{const sel=document.querySelector(`input[name=q${i}]:checked`);const box=$("#q"+i);if(!sel)blank++;const ok=sel&&+sel.value===q[2];if(ok)n++;box.className="q "+(ok?"ok":"ko");box.querySelectorAll(".opt").forEach((o,j)=>{o.classList.toggle("right",j===q[2]);o.classList.toggle("wrong",!!sel&&+sel.value===j&&j!==q[2])});const e=box.querySelector(".exp");e.hidden=false;e.textContent=(ok?"Correcte. ":"Resposta correcta: "+q[1][q[2]]+". ")+q[3]});
+const p=Math.round(n/Q.length*100);$("#qsco").textContent="Nota: "+n+" / "+Q.length+" ("+p+" %)"+(blank?" · "+blank+" sense respondre":"")+(p>=80?" · Molt bé!":p>=50?" · Aprovat; repassa les explicacions.":" · Repassa el material didàctic i torna-ho a provar.");save(n,p,blank)};
+$("#qr").onclick=()=>{done=false;$("#qc").disabled=false;$("#qc").style.opacity="";$("#rec").innerHTML="";rq();scrollTo(0,0)};rq();showHist(load());
+</script></body></html>
